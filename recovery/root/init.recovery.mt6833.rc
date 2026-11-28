@@ -75,53 +75,51 @@ service mtk.plpath.utils.link /system/bin/mtk_plpath_utils
     disabled
     seclabel u:r:recovery:s0
 
-service vendor.gatekeeper-default /vendor/bin/hw/android.hardware.gatekeeper-service.trustonic
-    class early_hal
+# HIDL keymaster/gatekeeper stack used by OrangeFox decryption. MediaTek's
+# libraries must win over AOSP's; 'setenv' is the correct init option here.
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
     interface android.hardware.gatekeeper@1.0::IGatekeeper default
     user root
     group root
     disabled
     seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
 
-service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustonic_norkp
+service vendor.keymaster-4-1-trustonic /vendor/bin/hw/android.hardware.keymaster@4.1-service.trustonic
     class early_hal
     interface android.hardware.keymaster@4.0::IKeymasterDevice default
     interface android.hardware.keymaster@4.1::IKeymasterDevice default
-    user root
-    group root
+    user nobody
     seclabel u:r:recovery:s0
-
-on property:ro.vendor.trustonic.ready=true
-    start vendor.gatekeeper-default
-    start vendor.keymint-trustonic
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
 
 on property:crypto.ready=1
-    start vendor.keymint-trustonic
+    start vendor.keymaster-4-1-trustonic
 
 on property:hwservicemanager.ready=true
     start mobicore
-    start vendor.gatekeeper-default
-    start vendor.keymint-trustonic
+    start vendor.gatekeeper-1-0
+    start vendor.keymaster-4-1-trustonic
 
 on property:ro.crypto.state=unsupported
     stop mobicore
-    stop vendor.gatekeeper-default
-    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymaster-4-1-trustonic
 
 on property:ro.crypto.state=unencrypted
     stop mobicore
-    stop vendor.gatekeeper-default
-    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymaster-4-1-trustonic
 
 on property:twrp.decrypt.done=true
     stop mobicore
-    stop vendor.gatekeeper-default
-    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymaster-4-1-trustonic
 
 on property:crypto.ready=0
     stop mobicore
-    stop vendor.gatekeeper-default
-    stop vendor.keymint-trustonic
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymaster-4-1-trustonic
 
 on post-fs-data
     mkdir /data/vendor_de 0770 system system
@@ -144,13 +142,6 @@ service vendor.health-default /system/bin/hw/android.hardware.health-service.exa
     seclabel u:r:recovery:s0
     override
 
-# Override keystore2 service definition.
-service keystore2 /system/bin/keystore2 /tmp/misc/keystore
-    class early_hal
-    interface aidl android.system.keystore2.IKeystoreService/default
-    user root
-    group root keystore readproc log
-    writepid /dev/cpuset/foreground/tasks
-    seclabel u:r:recovery:s0
-    override
+# keystore2 is defined in /system/etc/init/keystore2.rc so servicemanager can
+# start it lazily for the decryption path.
 

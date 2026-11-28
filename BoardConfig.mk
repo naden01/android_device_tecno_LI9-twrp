@@ -33,6 +33,9 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a55
 
 TARGET_USES_64_BIT_BINDER := true
 
+ENABLE_CPUSETS   := true
+ENABLE_SCHEDBOOST := true
+
 # Assert
 TARGET_OTA_ASSERT_DEVICE := LI9
 
@@ -184,6 +187,9 @@ TW_EXCLUDE_APEX         := true
 
 # no recovery partition
 TW_HAS_NO_RECOVERY_PARTITION := true
+
+# /sdcard is /data/media on this device
+RECOVERY_SDCARD_ON_DATA := true
 
 # StatusBar
 TW_STATUS_ICONS_ALIGN := center

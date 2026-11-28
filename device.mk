@@ -62,6 +62,16 @@ PRODUCT_PACKAGES += \
     android.hardware.gatekeeper-V1-ndk \
     android.hardware.security.keymint-V3-ndk
 
+# HIDL keymaster 4.1 client used by OrangeFox decryption
+PRODUCT_PACKAGES += \
+    android.hardware.keymaster@4.1
+
+TW_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.keymaster@4.1
+
+TARGET_RECOVERY_DEVICE_MODULES += \
+    android.hardware.keymaster@4.1
+
 # Health HAL
 PRODUCT_PACKAGES += \
     android.hardware.health-service.example_recovery
