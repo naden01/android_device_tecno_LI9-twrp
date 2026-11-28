@@ -77,13 +77,16 @@ service mtk.plpath.utils.link /system/bin/mtk_plpath_utils
 
 # HIDL keymaster/gatekeeper stack used by OrangeFox decryption. MediaTek's
 # libraries must win over AOSP's; 'setenv' is the correct init option here.
+# libMcClient needs the verbose abort symbol that stock libc++ does not export,
+# so preload the small shim for every process that loads it.
 service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
     interface android.hardware.gatekeeper@1.0::IGatekeeper default
     user root
     group root
     disabled
     seclabel u:r:recovery:s0
-    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw
+    setenv LD_PRELOAD libverbose_abort_shim.so
 
 service vendor.keymaster-4-1-trustonic /vendor/bin/hw/android.hardware.keymaster@4.1-service.trustonic
     class early_hal
@@ -91,35 +94,58 @@ service vendor.keymaster-4-1-trustonic /vendor/bin/hw/android.hardware.keymaster
     interface android.hardware.keymaster@4.1::IKeymasterDevice default
     user nobody
     seclabel u:r:recovery:s0
-    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw
+    setenv LD_PRELOAD libverbose_abort_shim.so
+
+# AIDL KeyMint is needed by keystore2. Without it keystore2 aborts and the
+# OrangeFox UI keeps waiting for the service on the splash screen.
+service vendor.keymint-trustonic /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustonic_norkp
+    class early_hal
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw
+    setenv LD_PRELOAD libverbose_abort_shim.so
 
 on property:crypto.ready=1
-    start vendor.keymaster-4-1-trustonic
+    start mobicore
+
+on property:ro.crypto.state=encrypted
+    start mobicore
 
 on property:hwservicemanager.ready=true
     start mobicore
+
+# Trustonic sets this once the TEE daemon and its drivers are usable.
+on property:ro.vendor.trustonic.ready=true
     start vendor.gatekeeper-1-0
     start vendor.keymaster-4-1-trustonic
+    start vendor.keymint-trustonic
 
 on property:ro.crypto.state=unsupported
     stop mobicore
     stop vendor.gatekeeper-1-0
     stop vendor.keymaster-4-1-trustonic
+    stop vendor.keymint-trustonic
 
 on property:ro.crypto.state=unencrypted
     stop mobicore
     stop vendor.gatekeeper-1-0
     stop vendor.keymaster-4-1-trustonic
+    stop vendor.keymint-trustonic
 
 on property:twrp.decrypt.done=true
     stop mobicore
     stop vendor.gatekeeper-1-0
     stop vendor.keymaster-4-1-trustonic
+    stop vendor.keymint-trustonic
 
 on property:crypto.ready=0
     stop mobicore
     stop vendor.gatekeeper-1-0
     stop vendor.keymaster-4-1-trustonic
+    stop vendor.keymint-trustonic
 
 on post-fs-data
     mkdir /data/vendor_de 0770 system system
