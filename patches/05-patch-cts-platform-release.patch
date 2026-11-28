@@ -1,0 +1,5 @@
+--- a/cts/tests/tests/os/assets/platform_releases.txt
++++ b/cts/tests/tests/os/assets/platform_releases.txt
+@@ -1 +1,2 @@
+ 14
++15

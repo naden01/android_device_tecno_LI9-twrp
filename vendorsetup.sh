@@ -26,19 +26,25 @@ export OF_FBE_METADATA_MOUNT_IGNORE=1
 export FOX_USE_DMSETUP=1
 export FOX_USE_ZSTD_BINARY=1
 
-# Keep the Health HAL manifest as a device fragment. OrangeFox installs it as a
-# framework fragment by default, which breaks VINTF parsing in recovery.
-device_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-workspace_root="$(cd -- "${device_dir}/../../.." && pwd -P)"
-health_patch="${device_dir}/patches/04-patch-health-hal.patch"
+# Source patches needed for this device.
+workspace_root="$(cd -- "${DEVICE_DIR}/../../.." && pwd -P)"
+patch_files=(
+    "${DEVICE_DIR}/patches/04-patch-health-hal.patch"
+    "${DEVICE_DIR}/patches/05-patch-cts-platform-release.patch"
+)
 
-if command -v patch >/dev/null 2>&1 && [ -f "${health_patch}" ]; then
-    if (cd "${workspace_root}" && patch -p1 -N --dry-run --silent < "${health_patch}" >/dev/null 2>&1); then
-        (cd "${workspace_root}" && patch -p1 -N --silent < "${health_patch}") &&
-            echo "[LI9] Applied patch: 04-patch-health-hal.patch"
-    else
-        echo "[LI9] Patch already applied or not applicable: 04-patch-health-hal.patch"
-    fi
+if command -v patch >/dev/null 2>&1; then
+    for patch_file in "${patch_files[@]}"; do
+        patch_name="$(basename "${patch_file}")"
+        if [ ! -f "${patch_file}" ]; then
+            echo "[LI9] Missing patch: ${patch_name}"
+        elif (cd "${workspace_root}" && patch -p1 -N --dry-run --silent < "${patch_file}" >/dev/null 2>&1); then
+            (cd "${workspace_root}" && patch -p1 -N --silent < "${patch_file}") &&
+                echo "[LI9] Applied patch: ${patch_name}"
+        else
+            echo "[LI9] Patch already applied or not applicable: ${patch_name}"
+        fi
+    done
 fi
 
-unset device_dir workspace_root health_patch
+unset workspace_root patch_files patch_file patch_name
