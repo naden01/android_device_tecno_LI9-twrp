@@ -20,6 +20,8 @@ export FOX_INSTALLER_VENDOR_BOOT_RAMDISK_INSTALL=0
 DEVICE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$DEVICE_DIR/data/stock-vendor_boot.img"
 
-# Decryption
+# Decryption and tools
 export OF_DEFAULT_KEYMASTER_VERSION=4.1
 export OF_FBE_METADATA_MOUNT_IGNORE=1
+export FOX_USE_DMSETUP=1
+export FOX_USE_ZSTD_BINARY=1

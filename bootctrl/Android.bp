@@ -1,44 +1,68 @@
 //
-// Copyright (C) 2018 The Android Open Source Project
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//      http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
+// SPDX-FileCopyrightText: 2022 The Android Open Source Project
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
 //
 
-cc_library_shared {
-    name: "android.hardware.boot@1.2-mtkimpl",
-    stem: "android.hardware.boot@1.0-impl-1.2-mtkimpl",
-    defaults: [
-        "hidl_defaults",
-        "libboot_control_defaults",
-    ],
+package {
+    // See: http://go/android-license-faq
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_defaults {
+    name: "android.hardware.boot-service_mediatek_common",
     relative_install_path: "hw",
-    vendor: true,
-    recovery_available: true,
-    srcs: ["BootControl.cpp", "boot_region_control.cpp"],
+    defaults: ["libboot_control_defaults"],
+	cflags: [
+	    "-Wno-error=unused-label",
+	],
+    srcs: [
+        "main.cpp",
+        "BootControl.cpp",
+        "MtkBootRegionControl.cpp",
+        "emmc-bootpart.cpp",
+        "ufs-bsg.cpp",
+    ],
+}
 
-    header_libs: ["device_kernel_headers"],
+cc_binary {
+    name: "android.hardware.boot-service.mediatek",
+    defaults: ["android.hardware.boot-service_mediatek_common"],
+    init_rc: ["android.hardware.boot-service.mediatek.rc"],
+    vendor: true,
+
+    stl: "c++_static",
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+    ],
+    static_libs: [
+        "android.hardware.boot@1.1",
+        "android.hardware.boot-V1-ndk",
+        "libbase",
+        "libboot_control",
+    ],
+    header_libs: [
+        "device_kernel_headers"
+    ],
+}
+
+cc_binary {
+    name: "android.hardware.boot-service.mediatek_recovery",
+    defaults: ["android.hardware.boot-service_mediatek_common"],
+    init_rc: ["android.hardware.boot-service.mediatek_recovery.rc"],
+    recovery: true,
 
     shared_libs: [
-        "liblog",
-        "libhidlbase",
-        "libhardware",
-        "libutils",
-        "android.hardware.boot@1.0",
+        "libbase",
+        "libbinder_ndk",
         "android.hardware.boot@1.1",
-        "android.hardware.boot@1.2",
+        "android.hardware.boot-V1-ndk",
     ],
     static_libs: [
         "libboot_control",
-        "libfstab",
+    ],
+    header_libs: [
+        "device_kernel_headers"
     ],
 }
