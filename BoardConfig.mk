@@ -137,9 +137,9 @@ TW_SKIP_ADDITIONAL_FSTAB := true
 BOARD_USES_METADATA_PARTITION := true
 
 
-# Match the installed LI9 firmware so FBE metadata keys do not look upgraded
+# Match the installed LI9 firmware and use the OrangeFox decryption platform hack
 PLATFORM_SECURITY_PATCH := 2026-01-01
-PLATFORM_VERSION := 15
+PLATFORM_VERSION := 99.87.36
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_BUILD_ID := AP3A.240905.015.A2
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
