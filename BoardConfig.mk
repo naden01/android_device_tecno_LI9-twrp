@@ -47,8 +47,10 @@ TARGET_NO_BOOTLOADER         := true
 BOARD_KERNEL_SEPARATED_DTBO := true
 
 # Kernel
-BOARD_RAMDISK_USE_LZ4 := true
-TARGET_NO_KERNEL      := true
+# LZ4 makes the vendor ramdisk exceed 64 MB on this device; gzip is accepted
+BOARD_RAMDISK_USE_LZ4  := false
+BOARD_RAMDISK_USE_GZIP := true
+TARGET_NO_KERNEL       := true
 
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_VENDOR_BOOT_HEADER_VERSION := 4
