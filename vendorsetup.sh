@@ -17,7 +17,8 @@ export FOX_VANILLA_BUILD=1
 export FOX_INSTALLER_VENDOR_BOOT_RAMDISK_INSTALL=0
 
 # Keep the stock vendor_boot resources so Reboot System leaves recovery
-export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$(gettop)/device/tecno/LI9/data/stock-vendor_boot.img"
+DEVICE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$DEVICE_DIR/data/stock-vendor_boot.img"
 
 # Decryption
 export OF_DEFAULT_KEYMASTER_VERSION=4.1
