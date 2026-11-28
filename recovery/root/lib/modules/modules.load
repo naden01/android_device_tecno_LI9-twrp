@@ -176,3 +176,9 @@ sec.ko
 tkv.ko
 tkv_recovery.ko
 tran_expand_key.ko
+mtk_dynamic_loading_throttling.ko
+mtk_mdpm_v1.ko
+mtk_pbm.ko
+v4l2-flash-led-class.ko
+flashlight.ko
+leds-mt6360.ko

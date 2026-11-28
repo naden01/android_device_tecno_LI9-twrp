@@ -38,6 +38,10 @@ on post-fs
 on boot
     start mtk.plpath.utils.link
 
+    # OrangeFox torch toggle writes the max_brightness value to
+    # "$OF_FL_PATH1/brightness". LI9 uses the MT6360 LED class node.
+    symlink /sys/class/leds/mt6360_flash_ch1/brightness /of_flashlight/brightness
+
 on property:persist.vendor.mtk.pl_lnk=1
     symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
     symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
@@ -101,12 +105,23 @@ service vendor.keymint-3-0-trustonic /vendor/bin/hw/android.hardware.security.ke
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
     setenv LD_PRELOAD /system/lib64/libverbose_abort_shim.so
 
+service prepdecrypt /system/bin/prepdecrypt.sh
+    class early_hal
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
 on property:crypto.ready=1
     start mobicore
 
 on property:hwservicemanager.ready=true
     start mobicore
     start vendor.gatekeeper-trustonic
+    start prepdecrypt
+
+on property:prepdecrypt.done=1
     start vendor.keymint-3-0-trustonic
 
 on property:ro.crypto.state=unsupported

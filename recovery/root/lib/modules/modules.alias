@@ -1738,3 +1738,10 @@ alias of:N*T*Ctran_fp tran_fp
 alias of:N*T*Ctran_fpC* tran_fp
 alias of:N*T*Cmediatek,battery_manager mtk_battery_manager
 alias of:N*T*Cmediatek,battery_managerC* mtk_battery_manager
+alias of:N*T*Cmediatek,mt6360-led leds_mt6360
+alias of:N*T*Cmediatek,mt6360-ledC* leds_mt6360
+alias platform:mt6360-led leds_mt6360
+alias of:N*T*Cmediatek,pbm mtk_pbm
+alias of:N*T*Cmediatek,pbmC* mtk_pbm
+alias of:N*T*Cmediatek,flashlight_core flashlight
+alias of:N*T*Cmediatek,flashlight_coreC* flashlight

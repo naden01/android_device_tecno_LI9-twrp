@@ -192,3 +192,9 @@
 /lib/modules/fhctl.ko: /lib/modules/mcupm.ko /lib/modules/mtk_tinysys_ipi.ko /lib/modules/mtk_rpmsg_mbox.ko /lib/modules/mtk-mbox.ko /lib/modules/emi-mpu.ko /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/uload_ind.ko: /lib/modules/load_track.ko
 /lib/modules/mtk-mmdvfs-ftrace.ko:
+/lib/modules/v4l2-flash-led-class.ko:
+/lib/modules/mtk_dynamic_loading_throttling.ko:
+/lib/modules/mtk_mdpm_v1.ko:
+/lib/modules/mtk_pbm.ko: /lib/modules/mtk_mdpm_v1.ko /lib/modules/mtk_dynamic_loading_throttling.ko
+/lib/modules/flashlight.ko: /lib/modules/mtk_pbm.ko /lib/modules/mtk_mdpm_v1.ko /lib/modules/mtk_dynamic_loading_throttling.ko
+/lib/modules/leds-mt6360.ko: /lib/modules/v4l2-flash-led-class.ko /lib/modules/flashlight.ko /lib/modules/mtk_pbm.ko /lib/modules/mtk_mdpm_v1.ko /lib/modules/mtk_dynamic_loading_throttling.ko
