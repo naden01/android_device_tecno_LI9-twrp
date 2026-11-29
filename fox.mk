@@ -18,6 +18,7 @@ OF_USE_GREEN_LED := 0
 # Flashlight
 OF_FLASHLIGHT_ENABLE := 1
 OF_FL_PATH1 := /of_flashlight
+OF_FL_PATH2 := /of_flashlight2
 
 # Decryption
 OF_DEFAULT_KEYMASTER_VERSION := 4.1

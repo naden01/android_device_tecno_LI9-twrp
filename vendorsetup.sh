@@ -29,6 +29,7 @@ export FOX_USE_ZSTD_BINARY=1
 # Source patches needed for this device.
 workspace_root="$(cd -- "${DEVICE_DIR}/../../.." && pwd -P)"
 patch_files=(
+    "${DEVICE_DIR}/patches/0001-Change-haptics-activation-file-path.patch"
     "${DEVICE_DIR}/patches/04-patch-health-hal.patch"
     "${DEVICE_DIR}/patches/05-patch-cts-platform-release.patch"
 )

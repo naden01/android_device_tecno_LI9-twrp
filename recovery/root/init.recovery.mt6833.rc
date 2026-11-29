@@ -38,9 +38,14 @@ on post-fs
 on boot
     start mtk.plpath.utils.link
 
-    # OrangeFox torch toggle writes the max_brightness value to
-    # "$OF_FL_PATH1/brightness". LI9 uses the MT6360 LED class node.
+    # OrangeFox torch toggle writes the value from max_brightness into brightness.
+    # Use the stock MT6360 LED nodes so both channels get the real hardware maximum.
+    mkdir /of_flashlight 0755 root root
     symlink /sys/class/leds/mt6360_flash_ch1/brightness /of_flashlight/brightness
+    symlink /sys/class/leds/mt6360_flash_ch1/max_brightness /of_flashlight/max_brightness
+    mkdir /of_flashlight2 0755 root root
+    symlink /sys/class/leds/mt6360_flash_ch2/brightness /of_flashlight2/brightness
+    symlink /sys/class/leds/mt6360_flash_ch2/max_brightness /of_flashlight2/max_brightness
 
 on property:persist.vendor.mtk.pl_lnk=1
     symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
