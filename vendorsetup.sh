@@ -20,11 +20,35 @@ export FOX_INSTALLER_VENDOR_BOOT_RAMDISK_INSTALL=0
 DEVICE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$DEVICE_DIR/data/stock-vendor_boot.img"
 
+# Maintainer avatar (the build script does not copy it into the theme itself)
+export OF_MAINTAINER_AVATAR="$DEVICE_DIR/maintainer_avatar.png"
+OF_THEME_ABOUT="$(gettop 2>/dev/null || true)/bootable/recovery/gui/theme/portrait_hdpi/images/Default/About"
+if [ -f "$OF_MAINTAINER_AVATAR" ] && [ -d "$OF_THEME_ABOUT" ]; then
+    cp -f "$OF_MAINTAINER_AVATAR" "$OF_THEME_ABOUT/maintainer.png"
+fi
+
+# OrangeFox installer partition paths
+export FOX_RECOVERY_VENDOR_BOOT_PARTITION="/dev/block/by-name/vendor_boot"
+export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
+export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
+
 # Decryption and tools
 export OF_DEFAULT_KEYMASTER_VERSION=4.1
 export OF_FBE_METADATA_MOUNT_IGNORE=1
 export FOX_USE_DMSETUP=1
 export FOX_USE_ZSTD_BINARY=1
+export FOX_USE_XZ_UTILS=1
+export FOX_USE_BASH_SHELL=1
+export FOX_USE_TAR_BINARY=1
+export FOX_USE_LZ4_BINARY=1
+export FOX_USE_SED_BINARY=1
+export FOX_USE_NANO_EDITOR=1
+export FOX_USE_UPDATED_MAGISKBOOT=1
+export FOX_DELETE_AROMAFM=1
+export FOX_USE_DATE_BINARY=1
+export FOX_USE_FSCK_EROFS_BINARY=1
+export FOX_BUILD_TYPE="stable"
+export FOX_ENABLE_APP_MANAGER=1
 
 # Source patches needed for this device.
 workspace_root="$(cd -- "${DEVICE_DIR}/../../.." && pwd -P)"
