@@ -50,6 +50,11 @@ export FOX_USE_FSCK_EROFS_BINARY=1
 export FOX_BUILD_TYPE="stable"
 export FOX_ENABLE_APP_MANAGER=1
 
+# KSU, etc.
+export FOX_ENABLE_KERNELSU_SUPPORT=1
+export FOX_ENABLE_KERNELSU_NEXT_SUPPORT=1
+export FOX_ENABLE_SUKISU_SUPPORT=1
+
 # Source patches needed for this device.
 workspace_root="$(cd -- "${DEVICE_DIR}/../../.." && pwd -P)"
 patch_files=(
