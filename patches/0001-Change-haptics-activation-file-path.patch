@@ -3,8 +3,9 @@ From: Shivelight <shivelight@tuta.io>
 Date: Wed, 13 Sep 2023 08:06:19 +0700
 Subject: [PATCH] Change haptics activation file path
 
-Infinix or perhaps AWINIC Haptic Driver (aw862xx_haptic.ko) is using
-`/sys/class/leds/vibrator_single` instead of `/sys/class/leds/vibrator`.
+TECNO LI9 uses the FS3001 haptic driver at `/sys/class/leds/vibrator_single`.
+Bridge it through `/of_vib` so recovery haptics work without hardcoding a
+device-specific sysfs path in the shared vibrator code.
 
 This is temporary until TWRP allows custom haptics file path
 https://github.com/TeamWin/android_bootable_recovery/issues/321
@@ -24,8 +25,8 @@ index b5e5a14..c5b7dc3 100644
  
 -#define LEDS_HAPTICS_DURATION_FILE	"/sys/class/leds/vibrator/duration"
 -#define LEDS_HAPTICS_ACTIVATE_FILE	"/sys/class/leds/vibrator/activate"
-+#define LEDS_HAPTICS_DURATION_FILE	"/sys/class/leds/vibrator_single/duration"
-+#define LEDS_HAPTICS_ACTIVATE_FILE	"/sys/class/leds/vibrator_single/activate"
++#define LEDS_HAPTICS_DURATION_FILE	"/of_vib/duration"
++#define LEDS_HAPTICS_ACTIVATE_FILE	"/of_vib/activate"
  
  #ifndef SYN_REPORT
  #define SYN_REPORT          0x00

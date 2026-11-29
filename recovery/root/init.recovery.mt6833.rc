@@ -38,14 +38,18 @@ on post-fs
 on boot
     start mtk.plpath.utils.link
 
-    # OrangeFox torch toggle writes the value from max_brightness into brightness.
-    # Use the stock MT6360 LED nodes so both channels get the real hardware maximum.
+    # Bridge OrangeFox vibrator to fs3xxx_haptic (/sys/class/leds/vibrator_single)
+    mkdir /of_vib 0755 root root
+    symlink /sys/class/leds/vibrator_single/duration /of_vib/duration
+    symlink /sys/class/leds/vibrator_single/activate /of_vib/activate
+
+    # Bridge OrangeFox flashlight to ocp81375 via flashlight_torch
     mkdir /of_flashlight 0755 root root
-    symlink /sys/class/leds/mt6360_flash_ch1/brightness /of_flashlight/brightness
-    symlink /sys/class/leds/mt6360_flash_ch1/max_brightness /of_flashlight/max_brightness
-    mkdir /of_flashlight2 0755 root root
-    symlink /sys/class/leds/mt6360_flash_ch2/brightness /of_flashlight2/brightness
-    symlink /sys/class/leds/mt6360_flash_ch2/max_brightness /of_flashlight2/max_brightness
+    write /of_flashlight/brightness 0
+    write /of_flashlight/max_brightness 1
+    chmod 0666 /of_flashlight/brightness
+    chmod 0444 /of_flashlight/max_brightness
+    start of_flashlightd
 
 on property:persist.vendor.mtk.pl_lnk=1
     symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
@@ -172,3 +176,10 @@ service vendor.health-default /system/bin/hw/android.hardware.health-service.exa
 
 # keystore2 is defined in /system/etc/init/keystore2.rc so servicemanager can
 # start it lazily for the decryption path.
+
+service of_flashlightd /system/bin/sh /system/bin/of_flashlightd.sh
+    class main
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
