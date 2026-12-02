@@ -1,0 +1,6 @@
+id=li9_flashlight_fix
+name=TECNO LI9 Android Flashlight Fix
+version=1.0
+versionCode=1
+author=Nazephyrus
+description=Unload the conflicting MT6360 flash driver so OCP81375 can handle the Android flashlight.

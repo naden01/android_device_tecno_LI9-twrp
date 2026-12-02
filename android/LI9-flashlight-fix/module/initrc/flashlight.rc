@@ -1,0 +1,2 @@
+on post-fs-data
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -r -d /vendor/lib/modules leds_mt6360
