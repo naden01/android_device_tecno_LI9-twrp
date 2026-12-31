@@ -114,7 +114,9 @@ ScopedAStatus BootControl::setActiveBootSlot(int32_t in_slot) {
         return ScopedAStatus::fromServiceSpecificErrorWithMessage(
                 INVALID_SLOT, (std::string("Invalid slot ") + std::to_string(in_slot)).c_str());
     }
-    if (!impl_.SetActiveBootSlot(in_slot) || !brControl_.SetActiveBootSlot(in_slot)) {
+    // Update the boot region before misc: a boot-region failure must not leave
+    // misc pointing at a slot the bootloader cannot boot.
+    if (!brControl_.SetActiveBootSlot(in_slot) || !impl_.SetActiveBootSlot(in_slot)) {
         return ScopedAStatus::fromServiceSpecificErrorWithMessage(COMMAND_FAILED,
                                                                   "Operation failed");
     }
