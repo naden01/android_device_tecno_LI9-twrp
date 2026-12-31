@@ -3,7 +3,7 @@
 /system/bin/insmod /lib/modules/ocp81375-mos.ko 2>/dev/null
 prev=""
 while true; do
-    val=$(cat /of_flashlight/brightness 2>/dev/null)
+    IFS= read -r val < /of_flashlight/brightness 2>/dev/null
     if [ "$val" != "$prev" ]; then
         prev="$val"
         case "$val" in
@@ -15,5 +15,5 @@ while true; do
                 ;;
         esac
     fi
-    sleep 0.2
+    sleep 1
 done

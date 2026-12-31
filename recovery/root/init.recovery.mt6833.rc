@@ -51,6 +51,11 @@ on boot
     chmod 0444 /of_flashlight/max_brightness
     start of_flashlightd
 
+    # Tune UFS block queues for faster payload.bin / ZIP I/O in recovery
+    write /sys/block/sdc/queue/scheduler none
+    write /sys/block/sdc/queue/read_ahead_kb 2048
+    write /sys/block/sdc/queue/nr_requests 128
+
 on property:persist.vendor.mtk.pl_lnk=1
     symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
     symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
@@ -162,6 +167,7 @@ on post-fs-data
     setprop sys.usb.config adb
 
 on property:servicemanager.ready=true
+    start vendor.boot-mediatek
     setprop sys.boot_completed 1
 
 # Override Health HAL service definition.
